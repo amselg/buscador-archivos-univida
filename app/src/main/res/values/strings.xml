@@ -1,0 +1,87 @@
+<resources>
+    <string name="app_name">Buscador Archivos Univida</string>
+    
+    <!-- Login Activity -->
+    <string name="ingresar">Ingresar</string>
+    <string name="usuario">Usuario</string>
+    <string name="contrasena">Contraseña</string>
+    <string name="hint_usuario">Ingrese su usuario</string>
+    <string name="hint_contrasena">Ingrese su contraseña</string>
+    
+    <!-- Menu Activity -->
+    <string name="menu_principal">Menú Principal</string>
+    <string name="buscar_archivo">Buscar Archivo</string>
+    <string name="registrar_archivo">Registrar Archivo</string>
+    <string name="mover_archivo">Mover Archivo</string>
+    <string name="gestionar_ubicaciones">Gestionar Ubicaciones</string>
+    <string name="gestionar_usuarios">Gestionar Usuarios</string>
+    <string name="auditoria_historial">Auditoría de Historial</string>
+    <string name="cerrar_sesion">Cerrar Sesión</string>
+    
+    <!-- Search Activity -->
+    <string name="hint_codigo_referencia">Ingrese código de referencia</string>
+    <string name="buscar">Buscar</string>
+    <string name="resultados_busqueda">Resultados de Búsqueda</string>
+    <string name="ver_historial">Ver Historial</string>
+    
+    <!-- Register Archive Activity -->
+    <string name="registrar_nuevo_archivo">Registrar Nuevo Archivo</string>
+    <string name="escanear_qr_archivo">Escanear QR de Archivo</string>
+    <string name="codigo_referencia">Código de Referencia</string>
+    <string name="serie">Serie</string>
+    <string name="ubicacion">Ubicación</string>
+    <string name="guardar">Guardar</string>
+    
+    <!-- Move Archive Activity -->
+    <string name="mover_archivo_titulo">Mover Archivo</string>
+    
+    <!-- Manage Users Activity -->
+    <string name="agregar_usuario">Agregar Usuario</string>
+    <string name="eliminar_usuario">Eliminar Usuario</string>
+    <string name="extender_estadia">Extender Estadía</string>
+    
+    <!-- History Audit Activity -->
+    <string name="historial_auditoria">Historial de Auditoría</string>
+    <string name="filtrar_por_codigo">Filtrar por código</string>
+    <string name="filtro_fecha_inicio">Fecha y hora inicial</string>
+    <string name="filtro_fecha_fin">Fecha y hora final</string>
+    <string name="aplicar_filtros">Aplicar filtros</string>
+    <string name="limpiar">Limpiar</string>
+    <string name="escanear_qr">Escanear QR</string>
+    <string name="sin_resultados_historial">No se encontraron movimientos con los filtros aplicados</string>
+    <string name="mensaje_rango_invalido">La fecha inicial no puede ser mayor que la final</string>
+    <string name="mensaje_filtro_actualizado">Filtros aplicados</string>
+
+    <!-- QR & PDF -->
+    <string name="generar_qr_pdf">Generar QR / PDF</string>
+    <string name="ver_qr_pdf">Ver QR PDF</string>
+    <string name="qr_pdf_generado">QR y PDF generados correctamente</string>
+    <string name="qr_pdf_generando">Generando QR y PDF...</string>
+    <string name="qr_pdf_error">No se pudo generar el QR o el PDF</string>
+    <string name="qr_pdf_no_disponible">Aún no se generó el PDF del QR</string>
+
+    <!-- Notifications -->
+    <string name="canal_movimientos_nombre">Movimientos de archivos</string>
+    <string name="canal_movimientos_desc">Notificaciones de movimientos realizados a los archivos</string>
+    <string name="notificacion_movimiento_titulo">Movimiento de archivo</string>
+    <string name="notificacion_movimiento_detalle">El archivo %1$s fue movido a %2$s por %3$s</string>
+
+    <!-- Dialog Add User -->
+    <string name="username">Usuario</string>
+    <string name="password">Contraseña</string>
+    <string name="name">Nombre</string>
+    <string name="role">Rol</string>
+    <string name="cancelar">Cancelar</string>
+    
+    <!-- Common Messages -->
+    <string name="error_campo_vacio">Por favor complete todos los campos</string>
+    <string name="error_usuario_incorrecto">Usuario o contraseña incorrectos</string>
+    <string name="error_cuenta_expirada">Su cuenta ha expirado. Contacte al administrador.</string>
+    <string name="archivo_no_encontrado">Archivo no encontrado</string>
+    <string name="archivo_registrado_exito">Archivo registrado exitosamente</string>
+    <string name="archivo_movido_exito">Archivo movido exitosamente</string>
+    <string name="usuario_agregado_exito">Usuario agregado exitosamente</string>
+    <string name="usuario_eliminado">Usuario eliminado</string>
+    <string name="estadia_extendida">Estadía extendida exitosamente</string>
+    <string name="confirmar_eliminar">¿Está seguro de eliminar a %1$s?</string>
+</resources>
