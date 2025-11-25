@@ -205,9 +205,9 @@ function renderDashboard(container) {
                             <i class="fas fa-clock" style="color: #888;"></i>
                         </div>
                         <div>
-                            <div style="font-weight: bold;">${item.cod_archivo || 'N/A'}</div>
+                            <div style="font-weight: bold;">${item.cod_archivo || item.codArchivo || 'N/A'}</div>
                             <div style="color: #888; font-size: 0.9rem;">${item.usuario}: ${item.descripcion}</div>
-                            <div style="color: #666; font-size: 0.8rem;">${item.fecha_evento}</div>
+                            <div style="color: #666; font-size: 0.8rem;">${item.fecha_evento || item.fechaEvento}</div>
                         </div>
                     </div>
                 `).join('')}
@@ -853,7 +853,7 @@ window.viewHistory = function (id) {
     state.currentHistoryArchive = archive;
     document.getElementById('history-archive-title').textContent = `Historial: ${archive.nombreCompleto} (${archive.codReferencia})`;
 
-    const historyItems = state.history.filter(h => h.cod_archivo === archive.codReferencia);
+    const historyItems = state.history.filter(h => (h.cod_archivo || h.codArchivo) === archive.codReferencia);
     const tbody = document.getElementById('history-table-body');
 
     if (historyItems.length === 0) {
@@ -861,10 +861,10 @@ window.viewHistory = function (id) {
     } else {
         tbody.innerHTML = historyItems.map(h => `
             <tr>
-                <td>${h.fecha_evento}</td>
+                <td>${h.fecha_evento || h.fechaEvento}</td>
                 <td>${h.usuario}</td>
                 <td>${h.descripcion}</td>
-                <td>${h.cod_archivo}</td>
+                <td>${h.cod_archivo || h.codArchivo}</td>
             </tr>
         `).join('');
     }
