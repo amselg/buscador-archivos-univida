@@ -47,6 +47,8 @@
     <string name="filtro_fecha_fin">Fecha y hora final</string>
     <string name="aplicar_filtros">Aplicar filtros</string>
     <string name="limpiar">Limpiar</string>
+    <string name="limpiar_filtros">Limpiar filtros</string>
+    <string name="descripcion">Descripción</string>
     <string name="escanear_qr">Escanear QR</string>
     <string name="sin_resultados_historial">No se encontraron movimientos con los filtros aplicados</string>
     <string name="mensaje_rango_invalido">La fecha inicial no puede ser mayor que la final</string>
@@ -84,4 +86,5 @@
     <string name="usuario_eliminado">Usuario eliminado</string>
     <string name="estadia_extendida">Estadía extendida exitosamente</string>
     <string name="confirmar_eliminar">¿Está seguro de eliminar a %1$s?</string>
+    <string name="configuracion_email">Configuración de Email</string>
 </resources>

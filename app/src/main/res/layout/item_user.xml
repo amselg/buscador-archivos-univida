@@ -125,6 +125,19 @@
 
         </LinearLayout>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonSendPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Enviar Contraseña"
+            android:textSize="14sp"
+            app:icon="@android:drawable/ic_dialog_email"
+            app:iconGravity="textStart"
+            app:backgroundTint="@color/primary"
+            app:cornerRadius="8dp"
+            android:layout_marginTop="4dp"
+            style="@style/Widget.MaterialComponents.Button" />
+
     </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

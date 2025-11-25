@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "902850801992",
+    "firebase_url": "https://localizadorunivida-default-rtdb.firebaseio.com",
+    "project_id": "localizadorunivida",
+    "storage_bucket": "localizadorunivida.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:902850801992:android:d1f82e22bb2f4f15a5c37d",
+        "android_client_info": {
+          "package_name": "com.univida.localizador"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBLQae5g6gQhfo1lvdH_P_KgFTndH-5Xm8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -61,7 +61,7 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
             binding.textViewUserName.setText(user.getNombre());
             binding.textViewUserLogin.setText("Usuario: " + user.getLogin());
             binding.textViewUserRole.setText("Rol: " + user.getRol());
-            
+
             if (user.getExpiracion() != null) {
                 binding.textViewUserExpiration.setText("Expira: " + user.getExpiracion());
                 binding.textViewUserExpiration.setVisibility(View.VISIBLE);
@@ -83,6 +83,10 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
             binding.buttonExtendStay.setOnClickListener(v -> {
                 activity.onUserExpirationExtended(user.getId());
             });
+
+            binding.buttonSendPassword.setOnClickListener(v -> {
+                activity.onUserSendPassword(user);
+            });
         }
 
         private void showDeleteConfirmation(User user) {
@@ -93,11 +97,22 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
                         DatabaseHelper dbHelper = DatabaseHelper.getInstance(binding.getRoot().getContext());
                         boolean success = dbHelper.deleteUser(user.getId());
                         if (success) {
-                            Toast.makeText(binding.getRoot().getContext(), 
-                                    "Usuario eliminado", Toast.LENGTH_SHORT).show();
+                            // Sincronizar con Firebase
+                            com.univida.localizador.data.FirebaseHelper.getInstance()
+                                    .deleteUser(user.getId())
+                                    .addOnSuccessListener(aVoid -> {
+                                        Toast.makeText(binding.getRoot().getContext(),
+                                                "Usuario eliminado y sincronizado", Toast.LENGTH_SHORT).show();
+                                    })
+                                    .addOnFailureListener(e -> {
+                                        Toast.makeText(binding.getRoot().getContext(),
+                                                "Usuario eliminado localmente. Error al sincronizar: " + e.getMessage(),
+                                                Toast.LENGTH_LONG).show();
+                                    });
+
                             activity.onUserDeleted();
                         } else {
-                            Toast.makeText(binding.getRoot().getContext(), 
+                            Toast.makeText(binding.getRoot().getContext(),
                                     "Error al eliminar usuario", Toast.LENGTH_SHORT).show();
                         }
                     })
@@ -106,4 +121,3 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
         }
     }
 }
-

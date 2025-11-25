@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Localizador Univida - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <!-- PDF and QR Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+
+<body>
+    <!-- Login Container -->
+    <div id="login-container" class="login-container">
+        <div class="login-card">
+            <div class="login-logo">
+                <i class="fas fa-search-location"></i>
+            </div>
+            <h2>Bienvenido</h2>
+            <p>Localizador Univida</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="login-user" required placeholder="Ingrese su usuario">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="login-pass" required placeholder="Ingrese su contraseña">
+                </div>
+                <button type="submit" class="btn-primary full-width">Iniciar Sesión</button>
+                <p id="login-error" class="error-msg hidden">Credenciales incorrectas</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- App Container (Hidden by default) -->
+    <div id="app-container" class="app-container hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon"></div>
+                <h1>Localizador</h1>
+            </div>
+
+            <nav>
+                <a href="#" class="nav-item active" onclick="router('dashboard')">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" onclick="router('archives')">
+                    <i class="fas fa-box-archive"></i>
+                    <span>Archivos</span>
+                </a>
+                <a href="#" class="nav-item" onclick="router('users')">
+                    <i class="fas fa-users"></i>
+                    <span>Usuarios</span>
+                </a>
+                <a href="#" class="nav-item" onclick="router('locations')">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Ubicaciones</span>
+                </a>
+            </nav>
+
+            <div class="logout-container">
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Cerrar Sesión</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h2 id="page-title">Dashboard</h2>
+                <div class="user-profile">
+                    <div class="avatar">A</div>
+                    <div class="user-info">
+                        <span class="name" id="current-user-name">Admin</span>
+                        <span class="role" id="current-user-role">Super Usuario</span>
+                    </div>
+                </div>
+            </header>
+
+            <div id="content-area">
+                <!-- Views will be injected here by JS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <!-- Register Archive Modal -->
+        <div id="modal-register-archive" class="modal hidden">
+            <div class="modal-header">
+                <h3>Registrar Archivo</h3>
+                <button class="close-btn" onclick="closeModals()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-register-archive">
+                    <div class="form-group">
+                        <label>Nombre del Archivo</label>
+                        <input type="text" id="reg-name" required placeholder="Ej. Documentos 2023">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <select id="reg-type">
+                                <option value="LEG">LEG</option>
+                                <option value="SIN">SIN</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Número</label>
+                            <input type="number" id="reg-number" required placeholder="1234">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Ciudad</label>
+                        <select id="reg-city">
+                            <option value="OR">Oruro (OR)</option>
+                            <option value="LP">La Paz (LP)</option>
+                            <option value="CB">Cochabamba (CB)</option>
+                            <option value="SC">Santa Cruz (SC)</option>
+                            <option value="PT">Potosí (PT)</option>
+                            <option value="TJ">Tarija (TJ)</option>
+                            <option value="BN">Beni (BN)</option>
+                            <option value="PD">Pando (PD)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Ubicación</label>
+                        <select id="reg-location" required>
+                            <option value="">Seleccione...</option>
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha de Registro (Opcional)</label>
+                        <input type="datetime-local" id="reg-date">
+                        <small style="color: #888;">Dejar vacío para usar fecha actual</small>
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Registrar y Generar QR</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add User Modal -->
+        <div id="modal-add-user" class="modal hidden">
+            <div class="modal-header">
+                <h3>Nuevo Usuario</h3>
+                <button class="close-btn" onclick="closeModals()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-add-user">
+                    <div class="form-group">
+                        <label>Nombre Completo</label>
+                        <input type="text" id="user-name" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Usuario (Login)</label>
+                            <input type="text" id="user-login" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Rol</label>
+                            <select id="user-role">
+                                <option value="user">Usuario</option>
+                                <option value="admin">Administrador</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tipo de Personal</label>
+                            <select id="user-type" onchange="toggleUserExpiration()">
+                                <option value="planta">Planta / Fijo</option>
+                                <option value="pasante">Pasante</option>
+                            </select>
+                        </div>
+                        <div class="form-group hidden" id="user-expiration-group">
+                            <label>Fin de Pasantía</label>
+                            <input type="date" id="user-expiration">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña</label>
+                        <input type="password" id="user-pass" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="user-email">
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Crear Usuario</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add Location Modal -->
+        <div id="modal-add-location" class="modal hidden">
+            <div class="modal-header">
+                <h3>Nueva Ubicación</h3>
+                <button class="close-btn" onclick="closeModals()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-add-location">
+                    <div class="form-group">
+                        <label>Depósito</label>
+                        <input type="text" id="loc-deposito" required placeholder="Ej. Depósito Central">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Estante</label>
+                            <input type="text" id="loc-estante" required placeholder="Ej. A-1">
+                        </div>
+                        <div class="form-group">
+                            <label>Sección</label>
+                            <input type="text" id="loc-seccion" required placeholder="Ej. Superior">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Crear Ubicación</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Move Archive Modal -->
+        <div id="modal-move-archive" class="modal hidden">
+            <div class="modal-header">
+                <h3>Mover Archivo</h3>
+                <button class="close-btn" onclick="closeModals()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="move-archive-info" style="margin-bottom: 1rem; color: #888;"></p>
+                <input type="hidden" id="move-archive-id">
+                <div class="form-group">
+                    <label>Nueva Ubicación</label>
+                    <select id="move-location" required>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <button type="button" onclick="confirmMoveArchive()" class="btn-primary full-width">Confirmar
+                    Movimiento</button>
+            </div>
+        </div>
+
+        <!-- Edit Archive Modal -->
+        <div id="modal-edit-archive" class="modal hidden">
+            <div class="modal-header">
+                <h3>Editar Archivo</h3>
+                <button class="close-btn" onclick="closeModals()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-edit-archive">
+                    <input type="hidden" id="edit-archive-id">
+                    <div class="form-group">
+                        <label>Código de Referencia</label>
+                        <input type="text" id="edit-code" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre del Archivo</label>
+                        <input type="text" id="edit-name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ubicación</label>
+                        <select id="edit-location" required>
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha de Registro</label>
+                        <input type="datetime-local" id="edit-date" required>
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Guardar Cambios</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Edit User Modal -->
+        <div id="modal-edit-user" class="modal hidden">
+            <div class="modal-header">
+                <h3>Editar Usuario</h3>
+                <button class="close-btn" onclick="closeModals()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-edit-user">
+                    <input type="hidden" id="edit-user-id">
+                    <div class="form-group">
+                        <label>Nombre Completo</label>
+                        <input type="text" id="edit-user-name" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Usuario (Login)</label>
+                            <input type="text" id="edit-user-login" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Rol</label>
+                            <select id="edit-user-role">
+                                <option value="user">Usuario</option>
+                                <option value="admin">Administrador</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tipo de Personal</label>
+                            <select id="edit-user-type" onchange="toggleEditUserExpiration()">
+                                <option value="planta">Planta / Fijo</option>
+                                <option value="pasante">Pasante</option>
+                            </select>
+                        </div>
+                        <div class="form-group hidden" id="edit-user-expiration-group">
+                            <label>Fin de Pasantía</label>
+                            <input type="date" id="edit-user-expiration">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña</label>
+                        <input type="text" id="edit-user-pass" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="edit-user-email">
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Guardar Cambios</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- History Modal -->
+        <div id="modal-history" class="modal hidden" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3>Historial de Archivo</h3>
+                <button class="close-btn" onclick="closeModals()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="header-actions">
+                    <h4 id="history-archive-title" style="margin: 0;"></h4>
+                    <button class="btn-primary" onclick="downloadHistoryPDF()">
+                        <i class="fas fa-file-pdf"></i> Descargar Reporte
+                    </button>
+                </div>
+                <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                    <table id="history-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Usuario</th>
+                                <th>Descripción</th>
+                                <th>Detalle</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Location -->
+    <div id="modal-edit-location" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Editar Ubicación</h3>
+                <button class="close-btn" onclick="closeModals()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="form-edit-location">
+                    <input type="hidden" id="edit-loc-id">
+                    <div class="form-group">
+                        <label>Depósito</label>
+                        <input type="text" id="edit-loc-deposito" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Estante</label>
+                            <input type="text" id="edit-loc-estante" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Sección</label>
+                            <input type="text" id="edit-loc-seccion" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Guardar Cambios</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Hoja de Ruta Archivística -->
+    <div id="modal-archive-route" class="modal-overlay hidden">
+        <div class="modal" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3>📋 Hoja de Ruta Archivística</h3>
+                <button class="close-btn" onclick="closeModals()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="route-archive-info"
+                    style="margin-bottom: 1.5rem; padding: 1rem; background: var(--primary-light); border-radius: var(--radius-sm);">
+                    <!-- Información del archivo se llenará dinámicamente -->
+                </div>
+
+                <div id="route-timeline" style="position: relative; padding-left: 2rem;">
+                    <!-- Línea de tiempo de movimientos se llenará dinámicamente -->
+                </div>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button class="btn-primary" onclick="downloadCurrentRoutePDF()">
+                        <i class="fas fa-file-pdf"></i> Generar PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container"></div>
+
+    <!-- Global Loading Overlay -->
+    <div id="loading-overlay" class="hidden">
+        <div class="spinner"></div>
+        <p style="color: var(--primary-dark); font-weight: 600;">Procesando...</p>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

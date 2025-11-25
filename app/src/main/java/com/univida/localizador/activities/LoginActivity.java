@@ -39,6 +39,12 @@ public class LoginActivity extends AppCompatActivity {
                 attemptLogin();
             }
         });
+
+        binding.textViewForgotPassword.setOnClickListener(v -> {
+            Toast.makeText(LoginActivity.this,
+                    "Por favor contacte al administrador para restablecer su contraseña.",
+                    Toast.LENGTH_LONG).show();
+        });
     }
 
     private void attemptLogin() {
@@ -62,10 +68,10 @@ public class LoginActivity extends AppCompatActivity {
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
                 Date expirationDate = sdf.parse(user.getExpiracion());
                 Date currentDate = new Date();
-                
+
                 if (expirationDate.before(currentDate)) {
-                    Toast.makeText(this, "Su cuenta ha expirado. Contacte al administrador.", 
-                                 Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "Su cuenta ha expirado. Contacte al administrador.",
+                            Toast.LENGTH_LONG).show();
                     return;
                 }
             } catch (ParseException e) {
@@ -82,4 +88,3 @@ public class LoginActivity extends AppCompatActivity {
         finish();
     }
 }
-

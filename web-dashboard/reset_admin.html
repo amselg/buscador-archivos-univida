@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restablecer Admin</title>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #242424;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #333;
+            text-align: center;
+        }
+
+        button {
+            background: #646cff;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            background: #535bf2;
+        }
+
+        #status {
+            margin-top: 1rem;
+            color: #10b981;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>Reparar Acceso Admin</h2>
+        <p>Esto creará/actualizará el usuario <b>jcamacho</b> con contraseña <b>123</b>.</p>
+        <button onclick="fixAdmin()">Ejecutar Reparación</button>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBLQae5g6gQhfo1lvdH_P_KgFTndH-5Xm8",
+            authDomain: "localizadorunivida.firebaseapp.com",
+            databaseURL: "https://localizadorunivida-default-rtdb.firebaseio.com",
+            projectId: "localizadorunivida",
+            storageBucket: "localizadorunivida.firebasestorage.app",
+            messagingSenderId: "902850801992",
+            appId: "1:902850801992:web:placeholder"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        function fixAdmin() {
+            const status = document.getElementById('status');
+            status.textContent = "Procesando...";
+            status.style.color = "#f59e0b";
+
+            // 1. Search if user exists
+            db.ref('usuarios').orderByChild('login').equalTo('jcamacho').once('value')
+                .then(snapshot => {
+                    if (snapshot.exists()) {
+                        // Update existing
+                        const key = Object.keys(snapshot.val())[0];
+                        db.ref('usuarios/' + key).update({
+                            pass: '123',
+                            rol: 'admin', // Ensure admin
+                            nombre: 'Juan Camacho' // Ensure name
+                        }).then(() => {
+                            status.textContent = "¡Usuario 'jcamacho' actualizado correctamente! Ahora puedes entrar.";
+                            status.style.color = "#10b981";
+                        });
+                    } else {
+                        // Create new
+                        const newId = Date.now().toString();
+                        db.ref('usuarios/' + newId).set({
+                            id: newId,
+                            nombre: "Juan Camacho",
+                            login: "jcamacho",
+                            pass: "123",
+                            rol: "admin",
+                            email: "admin@univida.bo"
+                        }).then(() => {
+                            status.textContent = "¡Usuario 'jcamacho' creado correctamente! Ahora puedes entrar.";
+                            status.style.color = "#10b981";
+                        });
+                    }
+                })
+                .catch(err => {
+                    status.textContent = "Error: " + err.message;
+                    status.style.color = "#ef4444";
+                });
+        }
+    </script>
+</body>
+
+</html>

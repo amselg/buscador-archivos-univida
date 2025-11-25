@@ -1,49 +1,57 @@
 package com.univida.localizador.activities;
 
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.Rect;
 import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
-import android.text.TextUtils;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.FileProvider;
 
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.Task;
 import com.google.zxing.BarcodeFormat;
-import com.google.zxing.integration.android.IntentIntegrator;
-import com.google.zxing.integration.android.IntentResult;
-import com.journeyapps.barcodescanner.BarcodeEncoder;
-import com.univida.localizador.R;
+import com.google.zxing.WriterException;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
+import com.univida.localizador.data.FirebaseHelper;
 import com.univida.localizador.databinding.ActivityRegisterArchiveBinding;
 import com.univida.localizador.db.DatabaseHelper;
-import com.univida.localizador.models.ArchiveMaster;
+import com.univida.localizador.models.Archive;
 import com.univida.localizador.models.Location;
 import com.univida.localizador.models.User;
 import com.univida.localizador.models.UserManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Date;
+import java.text.SimpleDateFormat;
 
 /**
- * RegisterArchiveActivity - Register new archives by scanning QR code
+ * RegisterArchiveActivity - Register new archives manually
  */
-public class RegisterArchiveActivity extends AppCompatActivity {
+public class RegisterArchiveActivity extends BaseActivity {
     private ActivityRegisterArchiveBinding binding;
     private DatabaseHelper dbHelper;
     private User currentUser;
     private List<Location> locations;
-    private Location selectedLocation;
-    private File generatedPdfFile;
+    private String selectedLocationId;
+    private Uri lastGeneratedPdfUri;
+
+    // Arrays for spinners
+    private String[] types = { "LEG", "SIN" };
+    private String[] cities = { "OR", "LP", "CB", "SC", "PT", "TJ", "BN", "PD" };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,209 +59,249 @@ public class RegisterArchiveActivity extends AppCompatActivity {
         binding = ActivityRegisterArchiveBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        // Toolbar back navigation
+        setSupportActionBar(binding.toolbarRegister);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        getSupportActionBar().setDisplayShowHomeEnabled(true);
+        binding.toolbarRegister.setNavigationOnClickListener(v -> onBackPressed());
+
         dbHelper = DatabaseHelper.getInstance(this);
         currentUser = UserManager.getInstance().getCurrentUser();
 
-        setupToolbar();
-        loadLocations();
-        setupListeners();
-    }
-
-    private void setupToolbar() {
-        setSupportActionBar(binding.toolbarRegister);
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayShowTitleEnabled(false);
+        if (currentUser == null) {
+            finish();
+            return;
         }
-        binding.toolbarRegister.setNavigationOnClickListener(v -> finish());
+
+        setupSpinners();
+        loadLocations();
+        setupClickListeners();
+
+        // Animation
+        android.view.animation.Animation animation = android.view.animation.AnimationUtils.loadAnimation(this,
+                com.univida.localizador.R.anim.fade_in_slide);
+        binding.cardRegisterForm.startAnimation(animation);
     }
 
-    private void setupListeners() {
-        binding.buttonScanQR.setOnClickListener(v -> {
-            IntentIntegrator integrator = new IntentIntegrator(RegisterArchiveActivity.this);
-            integrator.setPrompt("Escanee el código QR del archivo");
-            integrator.setOrientationLocked(false);
-            integrator.initiateScan();
-        });
+    private void setupSpinners() {
+        // Setup Type Dropdown
+        ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_dropdown_item_1line, types);
+        binding.autoCompleteType.setAdapter(typeAdapter);
+        binding.autoCompleteType.setText(types[0], false); // Default selection
 
-        binding.buttonSave.setOnClickListener(v -> saveArchive());
-
-        binding.buttonViewQrPdf.setOnClickListener(v -> openGeneratedPdf());
-
-        binding.autoCompleteLocation.setOnClickListener(v -> binding.autoCompleteLocation.showDropDown());
+        // Setup City Dropdown
+        ArrayAdapter<String> cityAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_dropdown_item_1line, cities);
+        binding.autoCompleteCity.setAdapter(cityAdapter);
+        binding.autoCompleteCity.setText(cities[0], false); // Default selection
     }
 
     private void loadLocations() {
         locations = dbHelper.getAllLocations();
         List<String> locationNames = new ArrayList<>();
-        for (Location location : locations) {
-            locationNames.add(location.toString());
+        for (Location loc : locations) {
+            locationNames.add(loc.getDeposito() + " - " + loc.getEstante() + " - " + loc.getSeccion());
         }
+
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1, locationNames);
+                android.R.layout.simple_dropdown_item_1line, locationNames);
         binding.autoCompleteLocation.setAdapter(adapter);
+
         binding.autoCompleteLocation.setOnItemClickListener((parent, view, position, id) -> {
-            if (position >= 0 && position < locations.size()) {
-                selectedLocation = locations.get(position);
-            }
+            selectedLocationId = locations.get(position).getId();
         });
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        IntentResult result = IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
-        if (result != null && result.getContents() != null) {
-            String qrData = result.getContents();
-            processQRCode(qrData);
-        } else {
-            super.onActivityResult(requestCode, resultCode, data);
-        }
-    }
-
-    private void processQRCode(String qrData) {
-        ArchiveMaster archiveMaster = dbHelper.getArchiveMasterByQr(qrData);
-        if (archiveMaster == null) {
-            Toast.makeText(this, "Código QR no encontrado en la base de datos maestra",
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        binding.editTextCodeReference.setText(archiveMaster.getCodReferencia());
-        binding.editTextSerie.setText(archiveMaster.getSerie());
-        binding.editTextCodeReference.setEnabled(false);
-        binding.editTextSerie.setEnabled(false);
+    private void setupClickListeners() {
+        binding.buttonSave.setOnClickListener(v -> saveArchive());
+        binding.buttonViewQrPdf.setOnClickListener(v -> viewGeneratedPdf());
     }
 
     private void saveArchive() {
-        String codReferencia = binding.editTextCodeReference.getText() != null
-                ? binding.editTextCodeReference.getText().toString().trim() : "";
-        String serie = binding.editTextSerie.getText() != null
-                ? binding.editTextSerie.getText().toString().trim() : "";
+        String nombreCompleto = binding.editTextArchiveName.getText().toString().trim();
+        String type = binding.autoCompleteType.getText().toString();
+        String number = binding.editTextNumber.getText().toString().trim();
+        String city = binding.autoCompleteCity.getText().toString();
 
-        if (TextUtils.isEmpty(codReferencia) || TextUtils.isEmpty(serie) || selectedLocation == null) {
-            Toast.makeText(this, getString(R.string.error_campo_vacio), Toast.LENGTH_SHORT).show();
+        // Validar nombre completo
+        if (nombreCompleto.isEmpty()) {
+            binding.editTextArchiveName.setError("Por favor ingrese el nombre del archivo");
+            binding.editTextArchiveName.requestFocus();
             return;
         }
 
-        if (currentUser == null) {
-            Toast.makeText(this, "Error: Usuario no identificado", Toast.LENGTH_SHORT).show();
+        if (nombreCompleto.length() < 3) {
+            binding.editTextArchiveName.setError("El nombre debe tener al menos 3 caracteres");
+            binding.editTextArchiveName.requestFocus();
             return;
         }
 
-        boolean success = dbHelper.registerNewArchive(
+        // Validar que solo contenga caracteres permitidos (letras, números, espacios y
+        // caracteres básicos)
+        if (!nombreCompleto.matches("^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ .,\\-]+$")) {
+            binding.editTextArchiveName.setError("Solo se permiten letras, números y caracteres básicos (. , -)");
+            binding.editTextArchiveName.requestFocus();
+            return;
+        }
+
+        // Validar número
+        if (number.isEmpty()) {
+            binding.editTextNumber.setError("Por favor ingrese el número");
+            binding.editTextNumber.requestFocus();
+            return;
+        }
+
+        // Validar que el número sea válido y mayor a 0
+        try {
+            int num = Integer.parseInt(number);
+            if (num <= 0) {
+                binding.editTextNumber.setError("El número debe ser mayor a 0");
+                binding.editTextNumber.requestFocus();
+                return;
+            }
+        } catch (NumberFormatException e) {
+            binding.editTextNumber.setError("Ingrese un número válido");
+            binding.editTextNumber.requestFocus();
+            return;
+        }
+
+        // Validar ubicación
+        if (selectedLocationId == null) {
+            Toast.makeText(this, "Por favor seleccione una ubicación", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Generate reference code: TYPE-NUMBER-CITY (e.g., LEG-1234-OR)
+        String codReferencia = type + "-" + number + "-" + city;
+
+        String archiveId = dbHelper.registerNewArchive(
                 codReferencia,
-                serie,
-                selectedLocation.getId(),
-                currentUser.getNombre()
-        );
+                selectedLocationId,
+                currentUser.getLogin(),
+                nombreCompleto);
 
-        if (success) {
-            Toast.makeText(this, getString(R.string.archivo_registrado_exito), Toast.LENGTH_SHORT).show();
-            generateQrPdfAsync(codReferencia, serie, currentUser.getNombre(), selectedLocation);
+        if (archiveId != null) {
+            // Save to Firebase
+            try {
+                Archive archive = new Archive(
+                        archiveId,
+                        codReferencia,
+                        selectedLocationId,
+                        new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date()),
+                        currentUser.getLogin(),
+                        nombreCompleto);
+
+                FirebaseHelper.getInstance().saveArchive(archive)
+                        .addOnFailureListener(e -> {
+                            Toast.makeText(RegisterArchiveActivity.this, "Error Firebase: " + e.getMessage(),
+                                    Toast.LENGTH_LONG).show();
+                        });
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            Toast.makeText(this, "Archivo registrado exitosamente", Toast.LENGTH_SHORT).show();
+            generateQrPdfAsync(codReferencia, nombreCompleto);
             resetForm();
         } else {
-            Toast.makeText(this, "Error al registrar el archivo", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Error al registrar archivo", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void resetForm() {
-        binding.editTextCodeReference.setText("");
-        binding.editTextSerie.setText("");
-        binding.editTextCodeReference.setEnabled(true);
-        binding.editTextSerie.setEnabled(true);
-        binding.autoCompleteLocation.setText("", false);
-        selectedLocation = null;
-        binding.buttonViewQrPdf.setVisibility(android.view.View.GONE);
-        binding.textViewQrStatus.setVisibility(android.view.View.GONE);
-        generatedPdfFile = null;
-    }
-
-    private void generateQrPdfAsync(String codReferencia, String serie, String usuario, Location location) {
-        binding.textViewQrStatus.setVisibility(android.view.View.VISIBLE);
-        binding.textViewQrStatus.setText(getString(R.string.qr_pdf_generando));
-
+    private void generateQrPdfAsync(final String codRef, final String nombreCompleto) {
         new Thread(() -> {
             try {
-                BarcodeEncoder barcodeEncoder = new BarcodeEncoder();
-                String qrContent = "Archivo:" + codReferencia + "\n" +
-                        "Serie:" + serie + "\n" +
-                        "Ubicación:" + location.toString() + "\n" +
-                        "Registrado por:" + usuario;
-
-                Bitmap qrBitmap = barcodeEncoder.encodeBitmap(qrContent, BarcodeFormat.QR_CODE, 600, 600);
-
-                PdfDocument document = new PdfDocument();
-                PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(595, 842, 1).create();
-                PdfDocument.Page page = document.startPage(pageInfo);
-
-                Canvas canvas = page.getCanvas();
-                Paint titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                titlePaint.setTextSize(24f);
-                titlePaint.setFakeBoldText(true);
-
-                Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                textPaint.setTextSize(16f);
-
-                canvas.drawText("Ficha del Archivo", 40, 60, titlePaint);
-                canvas.drawText("Código: " + codReferencia, 40, 120, textPaint);
-                canvas.drawText("Serie: " + serie, 40, 160, textPaint);
-                canvas.drawText("Ubicación actual: " + location.toString(), 40, 200, textPaint);
-                canvas.drawText("Responsable: " + usuario, 40, 240, textPaint);
-
-                Rect qrRect = new Rect(180, 280, 415, 515);
-                canvas.drawBitmap(qrBitmap, null, qrRect, null);
-
-                document.finishPage(page);
-
-                File directory = new File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "qr_archivos");
-                if (!directory.exists()) {
-                    directory.mkdirs();
-                }
-
-                File pdfFile = new File(directory, codReferencia + "_" + System.currentTimeMillis() + ".pdf");
-                try (FileOutputStream outputStream = new FileOutputStream(pdfFile)) {
-                    document.writeTo(outputStream);
-                }
-                document.close();
-
-                generatedPdfFile = pdfFile;
+                File pdfFile = generateQrPdf(codRef, nombreCompleto);
+                lastGeneratedPdfUri = FileProvider.getUriForFile(this,
+                        getApplicationContext().getPackageName() + ".provider",
+                        pdfFile);
 
                 runOnUiThread(() -> {
-                    binding.buttonViewQrPdf.setVisibility(android.view.View.VISIBLE);
-                    binding.textViewQrStatus.setVisibility(android.view.View.VISIBLE);
-                    binding.textViewQrStatus.setText(getString(R.string.qr_pdf_generado) + ": " + pdfFile.getName());
+                    binding.buttonViewQrPdf.setVisibility(View.VISIBLE);
+                    binding.textViewQrStatus.setVisibility(View.VISIBLE);
+                    binding.textViewQrStatus.setText("QR generado: " + pdfFile.getName());
+                    Toast.makeText(this, "PDF con QR generado", Toast.LENGTH_SHORT).show();
                 });
-
             } catch (Exception e) {
                 runOnUiThread(() -> {
-                    binding.buttonViewQrPdf.setVisibility(android.view.View.GONE);
-                    binding.textViewQrStatus.setVisibility(android.view.View.VISIBLE);
-                    binding.textViewQrStatus.setText(R.string.qr_pdf_error);
+                    Toast.makeText(this, "Error al generar PDF: " + e.getMessage(),
+                            Toast.LENGTH_SHORT).show();
                 });
             }
         }).start();
     }
 
-    private void openGeneratedPdf() {
-        if (generatedPdfFile == null || !generatedPdfFile.exists()) {
-            Toast.makeText(this, getString(R.string.qr_pdf_no_disponible), Toast.LENGTH_SHORT).show();
-            return;
+    private File generateQrPdf(String codRef, String nombreCompleto) throws IOException, WriterException {
+        // Generate QR Code
+        QRCodeWriter writer = new QRCodeWriter();
+        BitMatrix bitMatrix = writer.encode(codRef, BarcodeFormat.QR_CODE, 512, 512);
+        Bitmap qrBitmap = Bitmap.createBitmap(512, 512, Bitmap.Config.RGB_565);
+        for (int x = 0; x < 512; x++) {
+            for (int y = 0; y < 512; y++) {
+                qrBitmap.setPixel(x, y, bitMatrix.get(x, y) ? Color.BLACK : Color.WHITE);
+            }
         }
 
-        Uri pdfUri = FileProvider.getUriForFile(this,
-                getPackageName() + ".provider",
-                generatedPdfFile);
+        // Create PDF
+        PdfDocument document = new PdfDocument();
+        PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(595, 842, 1).create();
+        PdfDocument.Page page = document.startPage(pageInfo);
 
+        Canvas canvas = page.getCanvas();
+        Paint paint = new Paint();
 
+        // Draw title
+        paint.setTextSize(24);
+        paint.setColor(Color.BLACK);
+        paint.setFakeBoldText(true);
+        canvas.drawText("Código QR - Archivo", 50, 50, paint);
 
-        Intent intent = new Intent(Intent.ACTION_VIEW);
-        intent.setDataAndType(pdfUri, "application/pdf");
-        intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NO_HISTORY);
+        // Draw details
+        paint.setTextSize(18);
+        paint.setFakeBoldText(false);
+        canvas.drawText("Nombre: " + nombreCompleto, 50, 90, paint);
+        canvas.drawText("Código: " + codRef, 50, 120, paint);
+        // Serie removed
 
-        try {
-            startActivity(intent);
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "No se encontró una aplicación para abrir PDFs", Toast.LENGTH_SHORT).show();
+        // Draw QR code
+        canvas.drawBitmap(qrBitmap, 50, 180, paint);
+
+        document.finishPage(page);
+
+        // Save PDF
+        File pdfDir = new File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "QR_Codes");
+        if (!pdfDir.exists()) {
+            pdfDir.mkdirs();
+        }
+
+        File pdfFile = new File(pdfDir, "QR_" + codRef.replace("/", "_") + ".pdf");
+        FileOutputStream fos = new FileOutputStream(pdfFile);
+        document.writeTo(fos);
+        document.close();
+        fos.close();
+
+        return pdfFile;
+    }
+
+    private void viewGeneratedPdf() {
+        if (lastGeneratedPdfUri != null) {
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(lastGeneratedPdfUri, "application/pdf");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(intent, "Abrir PDF"));
         }
     }
-}
 
+    private void resetForm() {
+        binding.editTextArchiveName.setText("");
+        binding.autoCompleteType.setText(types[0], false);
+        binding.editTextNumber.setText("");
+        binding.autoCompleteCity.setText(cities[0], false);
+        binding.autoCompleteLocation.setText("");
+        selectedLocationId = null;
+        binding.buttonViewQrPdf.setVisibility(View.GONE);
+        binding.textViewQrStatus.setVisibility(View.GONE);
+        lastGeneratedPdfUri = null;
+    }
+}

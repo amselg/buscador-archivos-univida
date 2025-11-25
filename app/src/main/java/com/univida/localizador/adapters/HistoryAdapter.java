@@ -17,9 +17,18 @@ import java.util.List;
  */
 public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryViewHolder> {
     private List<HistoryEntry> historyEntries;
+    private OnPdfGenerateListener pdfListener;
+
+    public interface OnPdfGenerateListener {
+        void onGeneratePdf(String archiveCode);
+    }
 
     public HistoryAdapter(List<HistoryEntry> historyEntries) {
         this.historyEntries = historyEntries;
+    }
+
+    public void setPdfGenerateListener(OnPdfGenerateListener listener) {
+        this.pdfListener = listener;
     }
 
     public void updateData(List<HistoryEntry> newEntries) {
@@ -57,20 +66,33 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
         void bind(HistoryEntry entry) {
             // Set event type
             binding.textViewEventType.setText(entry.getTipoEvento());
-            
+
             // Set archive code
             binding.textViewArchiveCode.setText("Código: " + entry.getCodArchivo());
-            
-            // Format and set date (show only date and time, not seconds)
+
+            // Format and set date
             String fechaEvento = entry.getFechaEvento();
-            if (fechaEvento != null && fechaEvento.length() > 16) {
-                fechaEvento = fechaEvento.substring(0, 16); // Remove seconds
+            try {
+                java.text.SimpleDateFormat dbFormat = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss",
+                        java.util.Locale.getDefault());
+                java.text.SimpleDateFormat displayFormat = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm",
+                        java.util.Locale.getDefault());
+                java.util.Date date = dbFormat.parse(fechaEvento);
+                if (date != null) {
+                    fechaEvento = displayFormat.format(date);
+                }
+            } catch (Exception e) {
+                // Fallback to substring if parsing fails
+                if (fechaEvento != null && fechaEvento.length() > 16) {
+                    fechaEvento = fechaEvento.substring(0, 16);
+                }
             }
             binding.textViewDate.setText(fechaEvento != null ? fechaEvento : "");
-            
-            // Set user
-            binding.textViewUser.setText(entry.getUsuario());
-            
+
+            // Set user (prefer name over login)
+            String userDisplay = entry.getNombreUsuario() != null ? entry.getNombreUsuario() : entry.getUsuario();
+            binding.textViewUser.setText(userDisplay);
+
             // Set description
             if (entry.getDescripcion() != null && !entry.getDescripcion().isEmpty()) {
                 binding.textViewDescription.setText(entry.getDescripcion());
@@ -80,18 +102,27 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
             }
 
             // Set location change
-            if (entry.getIdUbicacionAnterior() != null && entry.getIdUbicacionNueva() != null) {
-                binding.textViewLocationChange.setText(
-                        entry.getIdUbicacionAnterior() + 
-                        " → " + entry.getIdUbicacionNueva());
+            String oldLoc = entry.getNombreUbicacionAnterior() != null ? entry.getNombreUbicacionAnterior()
+                    : entry.getIdUbicacionAnterior();
+            String newLoc = entry.getNombreUbicacionNueva() != null ? entry.getNombreUbicacionNueva()
+                    : entry.getIdUbicacionNueva();
+
+            if (oldLoc != null && newLoc != null) {
+                binding.textViewLocationChange.setText(oldLoc + " → " + newLoc);
                 binding.textViewLocationChange.setVisibility(View.VISIBLE);
-            } else if (entry.getIdUbicacionNueva() != null) {
-                binding.textViewLocationChange.setText(entry.getIdUbicacionNueva());
+            } else if (newLoc != null) {
+                binding.textViewLocationChange.setText(newLoc);
                 binding.textViewLocationChange.setVisibility(View.VISIBLE);
             } else {
                 binding.textViewLocationChange.setVisibility(View.GONE);
             }
+
+            // PDF button click listener
+            binding.buttonGeneratePdf.setOnClickListener(v -> {
+                if (pdfListener != null) {
+                    pdfListener.onGeneratePdf(entry.getCodArchivo());
+                }
+            });
         }
     }
 }
-

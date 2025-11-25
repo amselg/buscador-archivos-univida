@@ -24,147 +24,299 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        android:padding="16dp"
         android:fillViewport="true">
 
         <LinearLayout
+            android:id="@+id/mainGrid"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:clipToPadding="false">
 
-            <!-- Main Operations Section -->
-            <com.google.android.material.card.MaterialCardView
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Operaciones"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/primary_dark"
+                android:layout_marginBottom="16dp"
+                android:layout_marginTop="8dp"/>
+
+            <GridLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@color/surface">
+                android:columnCount="2"
+                android:rowCount="3"
+                android:alignmentMode="alignMargins"
+                android:columnOrderPreserved="false"
+                android:useDefaultMargins="true">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <!-- Search Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardSearch"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:layout_columnWeight="1"
+                    android:layout_margin="8dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="6dp"
+                    app:cardBackgroundColor="@color/surface"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Operaciones Principales"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary"
-                        android:layout_marginBottom="16dp" />
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:padding="24dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/buttonSearch"
+                        <ImageView
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:src="@drawable/ic_search_24dp"
+                            app:tint="@color/primary"
+                            android:layout_marginBottom="12dp"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/buscar_archivo"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary"
+                            android:gravity="center"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Register Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardRegister"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="8dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="6dp"
+                    app:cardBackgroundColor="@color/surface"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:text="@string/buscar_archivo"
-                        android:textSize="16sp"
-                        android:layout_marginBottom="12dp"
-                        app:icon="@android:drawable/ic_menu_search"
-                        app:iconTint="@color/text_white"
-                        app:backgroundTint="@color/primary"
-                        app:cornerRadius="8dp"
-                        style="@style/Widget.MaterialComponents.Button" />
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:padding="24dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/buttonRegisterArchive"
+                        <ImageView
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:src="@drawable/ic_add_circle_24dp"
+                            app:tint="@color/primary"
+                            android:layout_marginBottom="12dp"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/registrar_archivo"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary"
+                            android:gravity="center"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Move Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardMove"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="8dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="6dp"
+                    app:cardBackgroundColor="@color/surface"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:text="@string/registrar_archivo"
-                        android:textSize="16sp"
-                        android:layout_marginBottom="12dp"
-                        app:icon="@android:drawable/ic_menu_add"
-                        app:iconTint="@color/text_white"
-                        app:backgroundTint="@color/primary"
-                        app:cornerRadius="8dp"
-                        style="@style/Widget.MaterialComponents.Button" />
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:padding="24dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/buttonMoveArchive"
+                        <ImageView
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:src="@drawable/ic_move_location_24dp"
+                            app:tint="@color/primary"
+                            android:layout_marginBottom="12dp"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/mover_archivo"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary"
+                            android:gravity="center"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Locations Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardLocations"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="8dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="6dp"
+                    app:cardBackgroundColor="@color/surface"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:text="@string/mover_archivo"
-                        android:textSize="16sp"
-                        android:layout_marginBottom="12dp"
-                        app:icon="@android:drawable/ic_menu_mylocation"
-                        app:iconTint="@color/text_white"
-                        app:backgroundTint="@color/primary"
-                        app:cornerRadius="8dp"
-                        style="@style/Widget.MaterialComponents.Button" />
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:padding="24dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/buttonManageLocations"
-                        android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:text="@string/gestionar_ubicaciones"
-                        android:textSize="16sp"
-                        app:icon="@android:drawable/ic_menu_mapmode"
-                        app:iconTint="@color/text_white"
-                        app:backgroundTint="@color/primary"
-                        app:cornerRadius="8dp"
-                        style="@style/Widget.MaterialComponents.Button" />
+                        <ImageView
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:src="@drawable/ic_map_24dp"
+                            app:tint="@color/primary"
+                            android:layout_marginBottom="12dp"/>
 
-                </LinearLayout>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Ubicaciones"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary"
+                            android:gravity="center"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-            </com.google.android.material.card.MaterialCardView>
+            </GridLayout>
 
-            <!-- Administration Section (Super User Only) -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardAdmin"
+            <!-- Admin Section -->
+            <LinearLayout
+                android:id="@+id/adminSection"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@color/surface"
+                android:orientation="vertical"
                 android:visibility="gone">
 
-                <LinearLayout
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Administración"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/primary_dark"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginBottom="16dp"/>
+
+                <GridLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:columnCount="2"
+                    android:alignmentMode="alignMargins"
+                    android:columnOrderPreserved="false"
+                    android:useDefaultMargins="true">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <!-- Users Card -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardUsers"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="Administración"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary"
-                        android:layout_marginBottom="16dp" />
+                        android:layout_columnWeight="1"
+                        android:layout_margin="8dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="6dp"
+                        app:cardBackgroundColor="@color/surface"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/buttonManageUsers"
-                        android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:text="@string/gestionar_usuarios"
-                        android:textSize="16sp"
-                        android:layout_marginBottom="12dp"
-                        app:icon="@android:drawable/ic_menu_manage"
-                        app:iconTint="@color/text_white"
-                        app:backgroundTint="@color/accent"
-                        app:cornerRadius="8dp"
-                        style="@style/Widget.MaterialComponents.Button" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:padding="24dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/buttonHistoryAudit"
-                        android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:text="@string/auditoria_historial"
-                        android:textSize="16sp"
-                        app:icon="@android:drawable/ic_menu_recent_history"
-                        app:iconTint="@color/text_white"
-                        app:backgroundTint="@color/accent"
-                        app:cornerRadius="8dp"
-                        style="@style/Widget.MaterialComponents.Button" />
+                            <ImageView
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:src="@drawable/ic_people_24dp"
+                                app:tint="@color/accent"
+                                android:layout_marginBottom="12dp"/>
 
-                </LinearLayout>
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Usuarios"
+                                android:textSize="16sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/text_primary"
+                                android:gravity="center"/>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
 
-            </com.google.android.material.card.MaterialCardView>
+                    <!-- History Card -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardHistory"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:layout_margin="8dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="6dp"
+                        app:cardBackgroundColor="@color/surface"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:padding="24dp">
+
+                            <ImageView
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:src="@drawable/ic_history_24dp"
+                                app:tint="@color/accent"
+                                android:layout_marginBottom="12dp"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Historial"
+                                android:textSize="16sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/text_primary"
+                                android:gravity="center"/>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                </GridLayout>
+            </LinearLayout>
 
             <!-- Logout Button -->
             <com.google.android.material.button.MaterialButton
@@ -174,10 +326,12 @@
                 android:text="@string/cerrar_sesion"
                 android:textSize="16sp"
                 android:textStyle="bold"
+                android:layout_marginTop="32dp"
+                android:layout_marginHorizontal="8dp"
                 app:icon="@android:drawable/ic_menu_close_clear_cancel"
                 app:iconTint="@color/text_white"
                 app:backgroundTint="@color/error"
-                app:cornerRadius="8dp"
+                app:cornerRadius="12dp"
                 style="@style/Widget.MaterialComponents.Button" />
 
         </LinearLayout>

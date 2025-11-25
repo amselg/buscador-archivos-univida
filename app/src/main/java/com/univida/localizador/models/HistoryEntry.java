@@ -11,14 +11,17 @@ public class HistoryEntry {
     private String usuario;
     private String idUbicacionAnterior;
     private String idUbicacionNueva;
+    private String nombreUsuario;
+    private String nombreUbicacionAnterior;
+    private String nombreUbicacionNueva;
     private String descripcion;
 
     public HistoryEntry() {
     }
 
     public HistoryEntry(String id, String codArchivo, String tipoEvento, String fechaEvento,
-                       String usuario, String idUbicacionAnterior, String idUbicacionNueva,
-                       String descripcion) {
+            String usuario, String idUbicacionAnterior, String idUbicacionNueva,
+            String descripcion) {
         this.id = id;
         this.codArchivo = codArchivo;
         this.tipoEvento = tipoEvento;
@@ -92,5 +95,28 @@ public class HistoryEntry {
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
     }
-}
 
+    public String getNombreUsuario() {
+        return nombreUsuario;
+    }
+
+    public void setNombreUsuario(String nombreUsuario) {
+        this.nombreUsuario = nombreUsuario;
+    }
+
+    public String getNombreUbicacionAnterior() {
+        return nombreUbicacionAnterior;
+    }
+
+    public void setNombreUbicacionAnterior(String nombreUbicacionAnterior) {
+        this.nombreUbicacionAnterior = nombreUbicacionAnterior;
+    }
+
+    public String getNombreUbicacionNueva() {
+        return nombreUbicacionNueva;
+    }
+
+    public void setNombreUbicacionNueva(String nombreUbicacionNueva) {
+        this.nombreUbicacionNueva = nombreUbicacionNueva;
+    }
+}

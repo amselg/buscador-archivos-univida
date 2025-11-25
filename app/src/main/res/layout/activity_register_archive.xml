@@ -17,7 +17,7 @@
             android:layout_height="?attr/actionBarSize"
             android:background="@color/primary"
             app:title="@string/registrar_nuevo_archivo"
-            app:navigationIcon="@android:drawable/ic_media_previous"
+            app:navigationIcon="@android:drawable/ic_menu_revert"
             app:titleTextColor="@color/text_white" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -35,82 +35,114 @@
             android:orientation="vertical">
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardRegisterForm"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="6dp"
                 app:cardBackgroundColor="@color/surface">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/buttonScanQR"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/escanear_qr_archivo"
-                        android:textSize="16sp"
-                        android:layout_marginBottom="24dp"
-                        app:icon="@android:drawable/ic_menu_camera"
-                        app:iconTint="@color/text_white"
-                        app:backgroundTint="@color/primary"
-                        app:cornerRadius="8dp"
-                        android:textColor="@color/text_white"
-                        style="@style/Widget.MaterialComponents.Button" />
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/textInputCode"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="@string/codigo_referencia"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        android:layout_marginBottom="16dp">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/editTextCodeReference"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/text_primary"
-                            android:enabled="true" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/textInputSerie"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="@string/serie"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        android:layout_marginBottom="16dp">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/editTextSerie"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/text_primary" />
-                    </com.google.android.material.textfield.TextInputLayout>
+                    android:padding="24dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/ubicacion"
-                        android:textSize="14sp"
-                        android:textColor="@color/text_secondary"
-                        android:layout_marginBottom="8dp" />
+                        android:text="Detalles del Archivo"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/primary_dark"
+                        android:layout_marginBottom="24dp"/>
 
+                    <!-- Nombre del Archivo -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Nombre Completo"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        app:startIconDrawable="@drawable/ic_search_24dp"
+                        app:startIconTint="@color/primary"
+                        app:boxStrokeColor="@color/primary"
+                        app:hintTextColor="@color/primary"
+                        android:layout_marginBottom="16dp">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/editTextArchiveName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textCapWords"
+                            android:textColor="@color/text_primary" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Tipo de Archivo (Dropdown) -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Tipo de Archivo"
+                        app:startIconDrawable="@drawable/ic_search_24dp"
+                        app:startIconTint="@color/primary"
+                        android:layout_marginBottom="16dp">
+
+                        <AutoCompleteTextView
+                            android:id="@+id/autoCompleteType"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none"
+                            android:textColor="@color/text_primary" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Número -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Número"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        app:startIconDrawable="@drawable/ic_add_circle_24dp"
+                        app:startIconTint="@color/primary"
+                        app:boxStrokeColor="@color/primary"
+                        app:hintTextColor="@color/primary"
+                        android:layout_marginBottom="16dp">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/editTextNumber"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:textColor="@color/text_primary" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Ciudad (Dropdown) -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Ciudad"
+                        app:startIconDrawable="@drawable/ic_map_24dp"
+                        app:startIconTint="@color/primary"
+                        android:layout_marginBottom="16dp">
+
+                        <AutoCompleteTextView
+                            android:id="@+id/autoCompleteCity"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none"
+                            android:textColor="@color/text_primary" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Ubicación (Dropdown) -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/textInputLocation"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:endIconMode="dropdown_menu"
+                        android:hint="@string/ubicacion"
+                        app:startIconDrawable="@drawable/ic_move_location_24dp"
+                        app:startIconTint="@color/primary"
                         android:layout_marginBottom="24dp">
 
                         <com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -124,26 +156,28 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/buttonSave"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="56dp"
                         android:text="@string/guardar"
                         android:textSize="16sp"
+                        android:textStyle="bold"
                         app:backgroundTint="@color/primary"
-                        app:cornerRadius="8dp"
+                        app:cornerRadius="12dp"
                         android:textColor="@color/text_white"
                         style="@style/Widget.MaterialComponents.Button" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/buttonViewQrPdf"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="56dp"
                         android:text="@string/ver_qr_pdf"
-                        android:textSize="14sp"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
                         android:layout_marginTop="12dp"
                         android:visibility="gone"
                         app:icon="@android:drawable/ic_menu_view"
                         app:iconTint="@color/text_white"
                         app:backgroundTint="@color/accent"
-                        app:cornerRadius="8dp"
+                        app:cornerRadius="12dp"
                         android:textColor="@color/text_white"
                         style="@style/Widget.MaterialComponents.Button" />
 
@@ -151,9 +185,10 @@
                         android:id="@+id/textViewQrStatus"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="13sp"
+                        android:textSize="14sp"
                         android:textColor="@color/text_secondary"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
                         android:text=""
                         android:visibility="gone" />
                 </LinearLayout>

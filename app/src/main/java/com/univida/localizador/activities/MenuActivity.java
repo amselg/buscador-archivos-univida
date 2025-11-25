@@ -4,8 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import com.univida.localizador.databinding.ActivityMenuBinding;
 import com.univida.localizador.models.User;
 import com.univida.localizador.models.UserManager;
@@ -13,7 +11,7 @@ import com.univida.localizador.models.UserManager;
 /**
  * MenuActivity - Main menu with role-based button visibility
  */
-public class MenuActivity extends AppCompatActivity {
+public class MenuActivity extends BaseActivity {
     private ActivityMenuBinding binding;
     private User currentUser;
 
@@ -30,6 +28,9 @@ public class MenuActivity extends AppCompatActivity {
             return;
         }
 
+        // Start Real-time Sync
+        com.univida.localizador.data.FirebaseHelper.getInstance().startSync(this);
+
         setupButtonVisibility();
         setupClickListeners();
     }
@@ -39,34 +40,39 @@ public class MenuActivity extends AppCompatActivity {
 
         // Only 'super' can see administration section
         if ("super".equals(rol)) {
-            binding.cardAdmin.setVisibility(View.VISIBLE);
+            binding.adminSection.setVisibility(View.VISIBLE);
         } else {
-            binding.cardAdmin.setVisibility(View.GONE);
+            binding.adminSection.setVisibility(View.GONE);
         }
+
+        // Apply animation
+        android.view.animation.Animation animation = android.view.animation.AnimationUtils.loadAnimation(this,
+                com.univida.localizador.R.anim.fade_in_slide);
+        binding.mainGrid.startAnimation(animation);
     }
 
     private void setupClickListeners() {
-        binding.buttonSearch.setOnClickListener(v -> {
+        binding.cardSearch.setOnClickListener(v -> {
             startActivity(new Intent(this, SearchActivity.class));
         });
 
-        binding.buttonRegisterArchive.setOnClickListener(v -> {
+        binding.cardRegister.setOnClickListener(v -> {
             startActivity(new Intent(this, RegisterArchiveActivity.class));
         });
 
-        binding.buttonMoveArchive.setOnClickListener(v -> {
+        binding.cardMove.setOnClickListener(v -> {
             startActivity(new Intent(this, MoveArchiveActivity.class));
         });
 
-        binding.buttonManageLocations.setOnClickListener(v -> {
+        binding.cardLocations.setOnClickListener(v -> {
             startActivity(new Intent(this, ManageLocationsActivity.class));
         });
 
-        binding.buttonManageUsers.setOnClickListener(v -> {
+        binding.cardUsers.setOnClickListener(v -> {
             startActivity(new Intent(this, ManageUsersActivity.class));
         });
 
-        binding.buttonHistoryAudit.setOnClickListener(v -> {
+        binding.cardHistory.setOnClickListener(v -> {
             startActivity(new Intent(this, HistoryAuditActivity.class));
         });
 
@@ -76,4 +82,3 @@ public class MenuActivity extends AppCompatActivity {
         });
     }
 }
-

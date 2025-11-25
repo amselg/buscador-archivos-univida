@@ -108,6 +108,20 @@
             android:layout_marginTop="8dp"
             android:fontFamily="sans-serif-light" />
 
+        <!-- PDF Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonGeneratePdf"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Generar Reporte PDF"
+            android:textSize="14sp"
+            android:layout_marginTop="12dp"
+            app:icon="@drawable/ic_file_pdf_24dp"
+            app:iconGravity="start"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            app:strokeColor="@color/accent"
+            android:textColor="@color/accent"/>
+
     </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

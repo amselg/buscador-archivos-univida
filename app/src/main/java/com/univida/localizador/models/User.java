@@ -10,17 +10,19 @@ public class User {
     private String nombre;
     private String rol; // 'super', 'admin', or 'pasante'
     private String expiracion; // Date string in format 'YYYY-MM-DD' or null
+    private String email;
 
     public User() {
     }
 
-    public User(String id, String login, String pass, String nombre, String rol, String expiracion) {
+    public User(String id, String login, String pass, String nombre, String rol, String expiracion, String email) {
         this.id = id;
         this.login = login;
         this.pass = pass;
         this.nombre = nombre;
         this.rol = rol;
         this.expiracion = expiracion;
+        this.email = email;
     }
 
     public String getId() {
@@ -70,5 +72,12 @@ public class User {
     public void setExpiracion(String expiracion) {
         this.expiracion = expiracion;
     }
-}
 
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+}

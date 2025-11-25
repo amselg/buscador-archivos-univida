@@ -1,16 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.univida.localizador">
 
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
+        android:name=".LocatorApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
         android:theme="@style/Theme.Buscadorarchivosunivida">
 
         <activity
-            android:name="com.univida.localizador.activities.LoginActivity"
+            android:name=".activities.LoginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -19,31 +26,50 @@
         </activity>
 
         <activity
-            android:name="com.univida.localizador.activities.MenuActivity"
+            android:name=".activities.MenuActivity"
+            android:label="@string/menu_principal"
             android:exported="false" />
 
         <activity
-            android:name="com.univida.localizador.activities.SearchActivity"
+            android:name=".activities.SearchActivity"
+            android:label="@string/buscar_archivo"
+            android:parentActivityName=".activities.MenuActivity"
             android:exported="false" />
 
         <activity
-            android:name="com.univida.localizador.activities.RegisterArchiveActivity"
+            android:name=".activities.RegisterArchiveActivity"
+            android:label="@string/registrar_archivo"
+            android:parentActivityName=".activities.MenuActivity"
             android:exported="false" />
 
         <activity
-            android:name="com.univida.localizador.activities.MoveArchiveActivity"
+            android:name=".activities.MoveArchiveActivity"
+            android:label="@string/mover_archivo"
+            android:parentActivityName=".activities.MenuActivity"
             android:exported="false" />
 
         <activity
-            android:name="com.univida.localizador.activities.ManageLocationsActivity"
+            android:name=".activities.ManageLocationsActivity"
+            android:label="@string/gestionar_ubicaciones"
+            android:parentActivityName=".activities.MenuActivity"
             android:exported="false" />
 
         <activity
-            android:name="com.univida.localizador.activities.ManageUsersActivity"
+            android:name=".activities.ManageUsersActivity"
+            android:label="@string/gestionar_usuarios"
+            android:parentActivityName=".activities.MenuActivity"
             android:exported="false" />
 
         <activity
-            android:name="com.univida.localizador.activities.HistoryAuditActivity"
+            android:name=".activities.HistoryAuditActivity"
+            android:label="@string/auditoria_historial"
+            android:parentActivityName=".activities.MenuActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".activities.EmailSettingsActivity"
+            android:label="@string/configuracion_email"
+            android:parentActivityName=".activities.ManageUsersActivity"
             android:exported="false" />
 
         <provider
@@ -56,5 +82,11 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- ML Kit: Auto-download barcode scanning model -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode_ui" />
+
     </application>
+
 </manifest>
